@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的音乐工作室</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+
+    #keys {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      width: 72px;
+      height: 120px;
+      background: white;
+      border: 1px solid #444;
+      border-radius: 0 0 6px 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:active {
+      background: #dcecff;
+    }
+  </style>
+</head>
+<body>
+  <h1>我的模拟钢琴</h1>
+  <p>点击琴键发声。</p>
+  <div id="keys"></div>
+
+  <script>
+    const notes = [
+      { name: "C4", frequency: 261.63 },
+      { name: "D4", frequency: 293.66 },
+      { name: "E4", frequency: 329.63 },
+      { name: "F4", frequency: 349.23 },
+      { name: "G4", frequency: 392.00 },
+      { name: "A4", frequency: 440.00 },
+      { name: "B4", frequency: 493.88 },
+      { name: "C5", frequency: 523.25 },
+    ];
+
+    const audio = new AudioContext();
+    const keys = document.querySelector("#keys");
+
+    function playNote(frequency) {
+      // 浏览器通常要求用户操作后才能启动声音
+      if (audio.state === "suspended") {
+        audio.resume();
+      }
+
+      const oscillator = audio.createOscillator();
+      const volume = audio.createGain();
+
+      oscillator.type = "triangle";
+      oscillator.frequency.value = frequency;
+
+      volume.gain.setValueAtTime(0.001, audio.currentTime);
+      volume.gain.exponentialRampToValueAtTime(0.2, audio.currentTime + 0.02);
+      volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.5);
+
+      oscillator.connect(volume);
+      volume.connect(audio.destination);
+
+      oscillator.start();
+      oscillator.stop(audio.currentTime + 0.52);
+    }
+
+    for (const note of notes) {
+      const button = document.createElement("button");
+      button.textContent = note.name;
+      button.addEventListener("click", () => playNote(note.frequency));
+      keys.appendChild(button);
+    }
+  </script>
+</body>
+</html>
